@@ -12,6 +12,8 @@ import {
 
 export default function RegisterPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectTo = searchParams.get("redirectTo");
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -19,17 +21,14 @@ export default function RegisterPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-const searchParams = useSearchParams();
-const redirectTo = searchParams.get("redirectTo");
 
-const [role, setRole] = useState<UserRole>("TEAM_MANAGER");
-const [inviteCode, setInviteCode] = useState("");
+  const [role, setRole] = useState<UserRole>("TEAM_MANAGER");
 
-const loginHref = redirectTo
-  ? `/login?redirectTo=${encodeURIComponent(redirectTo)}`
-  : "/login";
+  const loginHref = redirectTo
+    ? `/login?redirectTo=${encodeURIComponent(redirectTo)}`
+    : "/login";
+
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    console.log("REGISTER FORM SUBMITTED");
     e.preventDefault();
     setError("");
 
@@ -42,23 +41,19 @@ const loginHref = redirectTo
       setError("Password must contain at least 8 characters.");
       return;
     }
-    if (role === "ORGANIZER" && !inviteCode.trim()) {
-  setError("Organizer signup requires an invitation code.");
-  return;
-}
 
     setLoading(true);
 
     try {
-const user = await register({
-  fullName,
-  email,
-  password,
-  role,
-  inviteCode: role === "ORGANIZER" ? inviteCode.trim() : undefined,
-});
-     router.replace(getPostLoginPath(user.role, redirectTo));
-router.refresh();
+      const user = await register({
+        fullName,
+        email,
+        password,
+        role,
+      });
+
+      router.replace(getPostLoginPath(user.role, redirectTo));
+      router.refresh();
     } catch (err) {
       setError(
         err instanceof Error
@@ -84,11 +79,13 @@ router.refresh();
             <p className="text-[#d6ff3f] text-xs font-bold tracking-[0.25em] uppercase mb-3">
               Join the arena
             </p>
+
             <h1 className="text-3xl font-bold mb-2">
               Create account
             </h1>
+
             <p className="text-[#9298a1] text-sm">
-              Register as a team manager and get started with DROPZONE.
+              Create your account and get started with DROPZONE.
             </p>
           </div>
 
@@ -97,6 +94,7 @@ router.refresh();
               <label className="block text-sm font-medium mb-2">
                 Full name
               </label>
+
               <input
                 type="text"
                 required
@@ -113,6 +111,7 @@ router.refresh();
               <label className="block text-sm font-medium mb-2">
                 Email address
               </label>
+
               <input
                 type="email"
                 required
@@ -124,47 +123,29 @@ router.refresh();
                 className="w-full rounded-lg border border-[#252b33] bg-[#090b0e] px-4 py-3 outline-none focus:border-[#d6ff3f] transition"
               />
             </div>
+
             <div>
-  <label className="block text-sm font-medium mb-2">
-    Account type
-  </label>
-<select
-  value={role}
-  onChange={(e) => setRole(e.target.value as UserRole)}
-  className="w-full rounded-lg border border-[#252b33] bg-[#090b0e] px-4 py-3 outline-none focus:border-[#d6ff3f] transition"
->
-  <option value="TEAM_MANAGER">Team Manager</option>
-  <option value="ORGANIZER">Tournament Organizer</option>
-  <option value="PLAYER">Player</option>
-  <option value="VIEWER">Viewer</option>
-</select>
-</div>
+              <label className="block text-sm font-medium mb-2">
+                Account type
+              </label>
 
-{role === "ORGANIZER" && (
-  <div>
-    <label className="block text-sm font-medium mb-2">
-      Organizer invitation code
-    </label>
-
-    <input
-      type="password"
-      required
-      value={inviteCode}
-      onChange={(e) => setInviteCode(e.target.value)}
-      placeholder="Enter your invitation code"
-      className="w-full rounded-lg border border-[#252b33] bg-[#090b0e] px-4 py-3 outline-none focus:border-[#d6ff3f] transition"
-    />
-
-    <p className="mt-2 text-xs text-[#9298a1]">
-      Organizer registration requires an authorized invitation.
-    </p>
-  </div>
-)}
+              <select
+                value={role}
+                onChange={(e) => setRole(e.target.value as UserRole)}
+                className="w-full rounded-lg border border-[#252b33] bg-[#090b0e] px-4 py-3 outline-none focus:border-[#d6ff3f] transition"
+              >
+                <option value="TEAM_MANAGER">Team Manager</option>
+                <option value="ORGANIZER">Tournament Organizer</option>
+                <option value="PLAYER">Player</option>
+                <option value="VIEWER">Viewer</option>
+              </select>
+            </div>
 
             <div>
               <label className="block text-sm font-medium mb-2">
                 Password
               </label>
+
               <input
                 type="password"
                 required
@@ -182,6 +163,7 @@ router.refresh();
               <label className="block text-sm font-medium mb-2">
                 Confirm password
               </label>
+
               <input
                 type="password"
                 required
